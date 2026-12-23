@@ -1,0 +1,10 @@
+*
+!Dockerfile
+!nginx.conf
+!index.html
+!style.css
+!script.js
+!problems.js
+!geogebra.js
+!audio/
+!audio/*.mp3

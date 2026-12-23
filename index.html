@@ -1,0 +1,125 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Juego educativo de derivadas. Explora la pendiente con GeoGebra y elige la puerta correcta para avanzar.">
+    <title>Carrera de Derivadas</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="script.js"></script>
+</head>
+<body>
+    <main class="game-shell">
+        <header class="masthead">
+            <div class="wordmark">
+                <span class="wordmark-icon" aria-hidden="true">f′</span>
+                <h1>Carrera de <span>Derivadas</span></h1>
+            </div>
+            <div class="audio-controls">
+                <button id="mute-button" class="button quiet" type="button" aria-pressed="false">Silenciar</button>
+                <label for="volume-slider">Volumen</label>
+                <input id="volume-slider" type="range" min="0" max="100" value="20">
+            </div>
+        </header>
+
+        <div class="game-layout">
+            <section class="challenge panel" aria-labelledby="world-title">
+                <div class="challenge-heading">
+                    <p id="world-number" class="eyebrow">Mundo 1 de 2</p>
+                    <h2 id="world-title">Pendiente en un punto</h2>
+                </div>
+                <div class="problem" aria-live="polite" aria-atomic="true">
+                    <p id="problem-prompt">Ejemplo · Encuentra f′(1)</p>
+                    <p id="function-display" class="formula">f(x) = 2x² − x + 1</p>
+                </div>
+                <div class="challenge-actions">
+                    <button id="start-button" class="button primary" type="button">Comenzar carrera</button>
+                    <button id="geogebra-open-button" class="button primary" type="button" hidden>Explorar en GeoGebra</button>
+                </div>
+                <p id="world-hint" class="world-hint">Mueve el punto A sobre la curva. La pendiente de la tangente es la derivada en ese punto.</p>
+                <p id="round-feedback" class="feedback" role="status" aria-atomic="true"></p>
+            </section>
+
+            <section class="race panel" aria-labelledby="race-title">
+                <div class="race-head">
+                    <h2 id="race-title" class="eyebrow">Pista de respuestas</h2>
+                    <span id="timer" class="timer" aria-hidden="true">18 s</span>
+                </div>
+                <progress id="time-progress" class="time-progress" aria-label="Tiempo restante en la ronda" max="18" value="18"></progress>
+                <div id="game-area" class="track" role="group" aria-label="Carriles de respuesta" tabindex="-1">
+                    <button class="lane" type="button" aria-label="Carril 1" aria-pressed="false" disabled>
+                        <span class="lane-number" aria-hidden="true">1</span>
+                        <span class="gate" aria-hidden="true">—</span>
+                    </button>
+                    <button class="lane" type="button" aria-label="Carril 2" aria-pressed="false" disabled>
+                        <span class="lane-number" aria-hidden="true">2</span>
+                        <span class="gate" aria-hidden="true">—</span>
+                    </button>
+                    <button class="lane" type="button" aria-label="Carril 3" aria-pressed="false" disabled>
+                        <span class="lane-number" aria-hidden="true">3</span>
+                        <span class="gate" aria-hidden="true">—</span>
+                    </button>
+                    <div id="player" class="ship" aria-hidden="true"></div>
+                </div>
+                <div class="race-controls">
+                    <p>Elige una puerta con <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>, <kbd>←</kbd> <kbd>→</kbd> o tocando el carril.</p>
+                    <button id="boost-button" class="button secondary" type="button" aria-keyshortcuts="Space ArrowDown S" aria-disabled="true">Acelerar</button>
+                </div>
+            </section>
+
+            <section class="scoreboard panel" aria-label="Marcador">
+                <div class="stat">
+                    <span class="eyebrow">Puntos</span>
+                    <strong id="score">0</strong>
+                </div>
+                <div class="stat">
+                    <span class="eyebrow">Vidas</span>
+                    <strong id="lives">3 / 3</strong>
+                </div>
+                <div class="stat streak-stat">
+                    <span class="eyebrow">Racha de aciertos</span>
+                    <strong id="streak-tracker">0 / 4</strong>
+                    <div id="streak-bars" class="streak-bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                </div>
+            </section>
+        </div>
+        <noscript><p class="noscript">Activa JavaScript en tu navegador para jugar.</p></noscript>
+    </main>
+
+    <dialog id="results-dialog" aria-labelledby="results-title" aria-describedby="results-summary">
+        <p id="results-world" class="eyebrow"></p>
+        <h2 id="results-title"></h2>
+        <p id="results-summary"></p>
+        <button id="results-action" class="button primary" type="button" autofocus></button>
+    </dialog>
+
+    <dialog id="geogebra-dialog" class="graph-dialog" aria-labelledby="geogebra-title" aria-describedby="geogebra-hint">
+        <div class="graph-heading">
+            <div>
+                <p class="eyebrow">Carrera en pausa</p>
+                <h2 id="geogebra-title">Explorar en GeoGebra</h2>
+            </div>
+            <button id="geogebra-close-button" class="button secondary" type="button" autofocus>Volver a la pista</button>
+        </div>
+        <p id="geogebra-hint"></p>
+        <div id="geogebra-readout" class="graph-readout" hidden>
+            <label for="graph-x">Coordenada x de A</label>
+            <input id="graph-x" type="range" min="-2" max="2" step="0.1" value="0" aria-describedby="graph-values">
+            <p id="graph-values"><span>x = <output id="point-x">0</output></span><span>Pendiente m = <output id="point-slope">0</output></span></p>
+        </div>
+        <div class="graph-frame" id="graph-frame">
+            <div id="graph-mount"></div>
+            <div class="graph-message" id="graph-message">
+                <p id="graph-status" role="status"></p>
+                <button id="graph-retry" class="button secondary" type="button" hidden>Reintentar carga</button>
+            </div>
+        </div>
+        <footer class="graph-credit">Gráfica interactiva de <a href="https://www.geogebra.org/" target="_blank" rel="noopener noreferrer">GeoGebra</a> · © GeoGebra</footer>
+    </dialog>
+
+    <audio id="sfx-correct" src="audio/effect_hit.mp3" preload="none"></audio>
+    <audio id="sfx-wrong" src="audio/effect_miss.mp3" preload="none"></audio>
+    <audio id="music-bg" src="audio/music_background.mp3" preload="none" loop></audio>
+</body>
+</html>
